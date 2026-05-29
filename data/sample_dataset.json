@@ -1,0 +1,53 @@
+[
+  {
+    "session_id": "demo_001",
+    "participant_id": "P001",
+    "phq8_score": 17,
+    "phq8_binary": 1,
+    "diagnosis_gt": "Depressed",
+    "segments": [
+      {"start": 0.0,  "end": 6.2,  "text": "I just feel like nothing ever works out for me. It's always the same."},
+      {"start": 6.5,  "end": 12.1, "text": "I haven't really been sleeping well. I keep waking up at three in the morning."},
+      {"start": 13.0, "end": 19.5, "text": "I don't know... I just feel completely hopeless most of the time."},
+      {"start": 20.2, "end": 26.0, "text": "I used to enjoy cooking but I just can't find energy for anything anymore."},
+      {"start": 26.8, "end": 32.4, "text": "Nobody really understands. I feel utterly alone in all this."},
+      {"start": 33.5, "end": 40.1, "text": "Sometimes I wonder if things will ever get better. I honestly don't know."},
+      {"start": 41.0, "end": 46.8, "text": "My concentration is terrible. I can't focus on anything for more than a minute."},
+      {"start": 47.5, "end": 54.0, "text": "I feel worthless a lot of the time. Like I'm a burden to everyone."}
+    ],
+    "rationale_gt": "Patient demonstrates sustained absolutist language ('nothing ever works', 'completely hopeless', 'utterly alone'), ruminative ideation, and anhedonia ('lost interest in cooking'). Combined with vocal monotony and downward gaze patterns, presentation is consistent with moderately-severe MDD.",
+    "notes": "DAIC-WOZ-style interview, moderately-severe depression"
+  },
+  {
+    "session_id": "demo_002",
+    "participant_id": "P002",
+    "phq8_score": 4,
+    "phq8_binary": 0,
+    "diagnosis_gt": "Non-Depressed",
+    "segments": [
+      {"start": 0.0,  "end": 5.5,  "text": "Things have been alright, I guess. A bit busy at work but nothing I can't handle."},
+      {"start": 6.0,  "end": 12.0, "text": "I've been sleeping okay. Maybe staying up a little late but that's fine."},
+      {"start": 12.8, "end": 18.5, "text": "I went hiking last weekend. That was really nice, I enjoy being outside."},
+      {"start": 19.2, "end": 25.0, "text": "My energy is pretty good. I've been going to the gym three times a week."},
+      {"start": 25.8, "end": 31.0, "text": "I have good friends. We get together regularly, it helps a lot."}
+    ],
+    "rationale_gt": "Patient reports adequate sleep, preserved interests, normal energy, and positive social functioning. No cognitive distortions or significant behavioral depression markers detected. PHQ-8 estimate in the minimal range.",
+    "notes": "DAIC-WOZ-style interview, minimal depression"
+  },
+  {
+    "session_id": "demo_003",
+    "participant_id": "P003",
+    "phq8_score": 11,
+    "phq8_binary": 1,
+    "diagnosis_gt": "Depressed",
+    "segments": [
+      {"start": 0.0,  "end": 6.5,  "text": "I've been feeling pretty down lately. I don't really know why."},
+      {"start": 7.0,  "end": 13.5, "text": "I stopped going to the gym a few weeks ago. Just don't feel motivated."},
+      {"start": 14.2, "end": 20.0, "text": "Work has been hard. I make mistakes and then I think I'm a total failure."},
+      {"start": 21.0, "end": 28.0, "text": "Sometimes I just stay home all weekend. It's easier than going out."},
+      {"start": 28.8, "end": 35.0, "text": "I've been eating more junk food. I don't really care about that stuff anymore."}
+    ],
+    "rationale_gt": "Patient shows reduced motivation, social withdrawal, and all-or-nothing thinking ('total failure'). Anhedonia and neglect of self-care are consistent with moderate depression meeting clinical threshold.",
+    "notes": "Moderate depression case"
+  }
+]

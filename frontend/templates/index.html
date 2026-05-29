@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IM-CoT Sentinel — Depression Screening</title>
+<link rel="stylesheet" href="/static/css/main.css"/>
+</head>
+<body>
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">🧠</div>
+    <div>
+      <div class="brand-name">IM-CoT Sentinel</div>
+      <div class="brand-sub">NLP Depression Screening</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a class="nav-item active" data-tab="analyze" href="#">
+      <span class="nav-icon">🔍</span> Analyze
+    </a>
+    <a class="nav-item" data-tab="pipeline" href="#">
+      <span class="nav-icon">⚙️</span> Pipeline
+    </a>
+    <a class="nav-item" data-tab="results" href="#">
+      <span class="nav-icon">📊</span> Results
+    </a>
+    <a class="nav-item" data-tab="dataset" href="#">
+      <span class="nav-icon">📁</span> Dataset
+    </a>
+    <a class="nav-item" data-tab="about" href="#">
+      <span class="nav-icon">📖</span> About
+    </a>
+  </nav>
+  <div class="status-bar" id="statusBar">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Checking…</span>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ── TAB: ANALYZE ── -->
+  <div class="tab-content active" id="tab-analyze">
+    <div class="page-header">
+      <h1>Clinical Interview Analysis</h1>
+      <p>Upload a video/audio recording, enter a transcript, or run a built-in demo session.</p>
+    </div>
+
+    <!-- Input mode selector -->
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-mode="text">📝 Text / Transcript</button>
+      <button class="mode-btn" data-mode="video">🎬 Video / Audio</button>
+      <button class="mode-btn" data-mode="demo">🧪 Demo Session</button>
+    </div>
+
+    <!-- TEXT MODE -->
+    <div class="input-panel active" id="mode-text">
+      <label class="field-label">Paste interview transcript or patient speech</label>
+      <textarea id="textInput" placeholder="e.g. I just feel like nothing ever works out for me. I haven't been sleeping well. I feel completely hopeless most of the time..."></textarea>
+      <div class="field-hint">The system will segment, annotate, and analyse the text through all NLP modules.</div>
+      <button class="btn-primary" id="btnAnalyzeText">Run Analysis</button>
+    </div>
+
+    <!-- VIDEO MODE -->
+    <div class="input-panel" id="mode-video">
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">📂</div>
+        <div class="drop-title">Drop video or audio file here</div>
+        <div class="drop-sub">MP4, MOV, WAV, MP3 · Max 500 MB</div>
+        <input type="file" id="fileInput" accept=".mp4,.mov,.wav,.mp3,.txt" hidden/>
+        <button class="btn-outline" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+      </div>
+      <div class="file-info hidden" id="fileInfo">
+        <span class="file-name" id="fileName"></span>
+        <button class="btn-primary" id="btnAnalyzeVideo">Run Full Analysis</button>
+      </div>
+      <div class="pipeline-note">
+        <strong>Pipeline:</strong> OpenFace 2.0 → OpenSMILE eGeMAPSv02 → Whisper large-v3 → Enhanced Semantic Bridge → Llama-3-8B
+      </div>
+    </div>
+
+    <!-- DEMO MODE -->
+    <div class="input-panel" id="mode-demo">
+      <label class="field-label">Select a built-in demo session</label>
+      <div class="demo-cards">
+        <div class="demo-card selected" data-idx="0">
+          <div class="demo-badge depressed">Depressed</div>
+          <div class="demo-title">Session P001</div>
+          <div class="demo-phq">PHQ-8: 17 · Moderately Severe</div>
+          <div class="demo-preview">"Nothing ever works out for me… I feel completely hopeless."</div>
+        </div>
+        <div class="demo-card" data-idx="1">
+          <div class="demo-badge non-depressed">Non-Depressed</div>
+          <div class="demo-title">Session P002</div>
+          <div class="demo-phq">PHQ-8: 4 · Minimal</div>
+          <div class="demo-preview">"Things have been alright, I went hiking last weekend."</div>
+        </div>
+        <div class="demo-card" data-idx="2">
+          <div class="demo-badge depressed">Depressed</div>
+          <div class="demo-title">Session P003</div>
+          <div class="demo-phq">PHQ-8: 11 · Moderate</div>
+          <div class="demo-preview">"I stopped going to the gym… I think I'm a total failure."</div>
+        </div>
+      </div>
+      <button class="btn-primary" id="btnAnalyzeDemo">Run Demo Analysis</button>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-panel hidden" id="progressPanel">
+      <div class="progress-title" id="progressTitle">Processing…</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-steps" id="progressSteps"></div>
+    </div>
+  </div>
+
+  <!-- ── TAB: PIPELINE ── -->
+  <div class="tab-content" id="tab-pipeline">
+    <div class="page-header">
+      <h1>NLP-centric Pipeline</h1>
+      <p>Architecture overview of all three phases and five annotation modules.</p>
+    </div>
+    <div class="arch-grid">
+      <div class="arch-phase">
+        <div class="phase-label">Phase 1 · Feature Extraction</div>
+        <div class="arch-module blue">
+          <div class="module-icon">👁️</div>
+          <div class="module-name">Visual Pipeline</div>
+          <div class="module-desc">OpenFace 2.0 · AUs, Gaze, Head Pose → Semantic tags</div>
+        </div>
+        <div class="arch-module blue">
+          <div class="module-icon">🎙️</div>
+          <div class="module-name">Acoustic Pipeline</div>
+          <div class="module-desc">OpenSMILE eGeMAPSv02 · F0, Jitter, Shimmer → Acoustic tags</div>
+        </div>
+        <div class="arch-module blue">
+          <div class="module-icon">📝</div>
+          <div class="module-name">Linguistic Pipeline</div>
+          <div class="module-desc">Whisper large-v3 · Timestamped transcript</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-phase">
+        <div class="phase-label">Phase 2 · Enhanced Semantic Bridge</div>
+        <div class="arch-module teal">
+          <div class="module-icon">😔</div>
+          <div class="module-name">1. Emotion Tagger</div>
+          <div class="module-desc">Valence · Arousal · Discrete emotion from text + AUs</div>
+        </div>
+        <div class="arch-module teal">
+          <div class="module-icon">📈</div>
+          <div class="module-name">2. Sentiment Analyzer</div>
+          <div class="module-desc">VADER polarity · TextBlob subjectivity</div>
+        </div>
+        <div class="arch-module teal">
+          <div class="module-icon">🧩</div>
+          <div class="module-name">3. Cognitive Distortion Detector</div>
+          <div class="module-desc">Absolutist · Catastrophising · Mind-reading · Rumination</div>
+        </div>
+        <div class="arch-module teal">
+          <div class="module-icon">💬</div>
+          <div class="module-name">4. Dialogue Annotator</div>
+          <div class="module-desc">Response latency · Turn structure · Hedging · Disfluency</div>
+        </div>
+        <div class="arch-module teal">
+          <div class="module-icon">🏃</div>
+          <div class="module-name">5. Behavioral Encoder</div>
+          <div class="module-desc">Psychomotor slowing · Anhedonia · Affective flattening clusters</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-phase">
+        <div class="phase-label">Phase 3 · NLP Reasoning</div>
+        <div class="arch-module purple">
+          <div class="module-icon">🤖</div>
+          <div class="module-name">Llama-3-8B-Instruct</div>
+          <div class="module-desc">QLoRA fine-tuned · NF4 4-bit · Text-only input</div>
+        </div>
+        <div class="arch-module purple">
+          <div class="module-icon">🔗</div>
+          <div class="module-name">Chain-of-Thought</div>
+          <div class="module-desc">Structured rationale over multimodal text evidence</div>
+        </div>
+        <div class="arch-module green">
+          <div class="module-icon">✅</div>
+          <div class="module-name">Binary Classification</div>
+          <div class="module-desc">Depressed / Non-Depressed</div>
+        </div>
+        <div class="arch-module green">
+          <div class="module-icon">📊</div>
+          <div class="module-name">PHQ-8 Regression</div>
+          <div class="module-desc">Severity score 0–24</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tag-legend-section">
+      <h2>Tag Taxonomy</h2>
+      <div class="tag-grid" id="tagLegendGrid"></div>
+    </div>
+  </div>
+
+  <!-- ── TAB: RESULTS ── -->
+  <div class="tab-content" id="tab-results">
+    <div class="page-header">
+      <h1>Analysis Results</h1>
+      <p id="resultsSubtitle">Run an analysis to see results here.</p>
+    </div>
+    <div class="results-placeholder" id="resultsPlaceholder">
+      <div style="font-size:3rem">🔍</div>
+      <p>No analysis run yet. Go to the Analyze tab to get started.</p>
+    </div>
+    <div class="results-content hidden" id="resultsContent">
+      <!-- Diagnosis banner -->
+      <div class="diagnosis-banner" id="diagnosisBanner">
+        <div class="diagnosis-left">
+          <div class="diagnosis-label">Diagnosis</div>
+          <div class="diagnosis-value" id="diagnosisValue">—</div>
+        </div>
+        <div class="diagnosis-right">
+          <div class="phq-display">
+            <div class="phq-score" id="phqScore">—</div>
+            <div class="phq-label">PHQ-8 Score</div>
+          </div>
+          <div class="phq-severity" id="phqSeverity">—</div>
+        </div>
+        <div class="diagnosis-confidence">
+          <div class="conf-label">Confidence</div>
+          <div class="conf-value" id="confValue">—</div>
+        </div>
+      </div>
+
+      <!-- PHQ-8 bar -->
+      <div class="phq-bar-section">
+        <div class="phq-bar-track">
+          <div class="phq-bar-fill" id="phqBarFill"></div>
+          <div class="phq-bar-threshold" title="Clinical threshold (PHQ-8 ≥ 10)"></div>
+        </div>
+        <div class="phq-bar-labels">
+          <span>0 Minimal</span><span>5 Mild</span><span>10 Moderate</span><span>15 Mod-Severe</span><span>20 Severe</span>
+        </div>
+      </div>
+
+      <!-- Rationale -->
+      <div class="result-card">
+        <div class="card-title">🧠 Clinical Rationale (Chain-of-Thought)</div>
+        <div class="rationale-text" id="rationaleText"></div>
+      </div>
+
+      <!-- Tag summary -->
+      <div class="result-card">
+        <div class="card-title">🏷️ Tag Distribution</div>
+        <div class="tag-chart" id="tagChart"></div>
+      </div>
+
+      <!-- Augmented transcript -->
+      <div class="result-card">
+        <div class="card-title">📄 Augmented Transcript <button class="btn-tiny" id="toggleTranscript">Show</button></div>
+        <div class="transcript-box hidden" id="transcriptBox"></div>
+      </div>
+
+      <!-- Segment explorer -->
+      <div class="result-card">
+        <div class="card-title">🔬 Segment-Level Annotations</div>
+        <div class="segments-list" id="segmentsList"></div>
+      </div>
+
+      <!-- Ground truth comparison (demo only) -->
+      <div class="result-card hidden" id="groundTruthCard">
+        <div class="card-title">✅ Ground Truth Comparison</div>
+        <div class="gt-grid" id="gtGrid"></div>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn-outline" id="btnExport">⬇ Export JSON</button>
+        <button class="btn-outline" id="btnNewAnalysis">🔄 New Analysis</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: DATASET ── -->
+  <div class="tab-content" id="tab-dataset">
+    <div class="page-header">
+      <h1>Dataset & Training Format</h1>
+      <p>DAIC-WOZ / E-DAIC compatible JSONL training format with augmented transcripts.</p>
+    </div>
+    <div class="dataset-info">
+      <div class="info-card">
+        <div class="info-icon">📦</div>
+        <div class="info-title">DAIC-WOZ</div>
+        <div class="info-body">189 clinical interviews · PHQ-8 labels · Audio + Video + Transcript</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🏋️</div>
+        <div class="info-title">Train / Dev / Test</div>
+        <div class="info-body">107 / 35 / 47 sessions · AVEC 2017 protocol</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">⚖️</div>
+        <div class="info-title">Class Balance</div>
+        <div class="info-body">~30% Depressed · ~70% Non-Depressed (threshold PHQ-8 ≥ 10)</div>
+      </div>
+    </div>
+    <div class="code-block-label">Training JSONL Record Format</div>
+    <pre class="code-block">{
+  "session_id": "session_042",
+  "augmented_transcript": "[Emo:Sad] [Sent:Negative] [Cog:Absolutist(nothing,never)] [Beh:PsychomotorSlowing] [Voice:Monotone] [Facial:Frowning]\nPatient: I just feel like nothing ever works out for me.\n\n[Emo:Numb] [Cog:Rumination] [Beh:Anhedonia] [Dial:LongPause]\nPatient: I used to enjoy things but now I just can't find the energy.",
+  "rationale": "Patient demonstrates absolutist language, anhedonia, and vocal monotony consistent with moderately-severe MDD.",
+  "diagnosis": "Depressed",
+  "phq8_score": 17,
+  "phq8_binary": 1
+}</pre>
+    <div class="code-block-label">Training Command</div>
+    <pre class="code-block">python model/train.py \
+  --train data/train.jsonl \
+  --val   data/dev.jsonl \
+  --output model/checkpoints/qlora_v1 \
+  --epochs 3 \
+  --wandb</pre>
+    <div class="code-block-label">Inference Command</div>
+    <pre class="code-block">from model.inference import InferenceEngine
+engine = InferenceEngine(model_path="model/checkpoints/qlora_v1")
+result = engine.predict(augmented_transcript)
+print(result["diagnosis"], result["phq8_score"])
+print(result["rationale"])</pre>
+  </div>
+
+  <!-- ── TAB: ABOUT ── -->
+  <div class="tab-content" id="tab-about">
+    <div class="page-header">
+      <h1>About IM-CoT Sentinel</h1>
+      <p>Interpretable Multimodal Chain-of-Thought Framework for Automated Depression Screening.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-icon">🎯</div>
+        <h3>Research Novelty</h3>
+        <p>Unlike prior multimodal systems that fuse numerical embeddings, IM-CoT Sentinel converts all visual and acoustic signals into natural language tokens, enabling a text-native LLM to reason over multimodal behavioral evidence without architectural modifications.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🔬</div>
+        <h3>Five NLP Modules</h3>
+        <p>Emotion Tagger · Sentiment Analyzer · Cognitive Distortion Detector · Dialogue Annotator · Behavioral Encoder — all converting heterogeneous signals into structured text tags that form the LLM's sole input.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">📈</div>
+        <h3>Performance</h3>
+        <p>F1: 0.84 · Accuracy: 0.87 · MAE: 3.21 PHQ-8 points on DAIC-WOZ benchmark, outperforming Multimodal CNN-LSTM and text-only LLM baselines.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">⚖️</div>
+        <h3>Explainability</h3>
+        <p>Generates free-text clinical rationales grounded in observed behavioral biomarkers mapped to DSM-5 symptom domains — directly addressing the opacity barrier in clinical AI deployment.</p>
+      </div>
+    </div>
+    <div class="metrics-table-wrap">
+      <h2>Benchmark Comparison</h2>
+      <table class="metrics-table">
+        <thead><tr><th>Model</th><th>F1</th><th>Accuracy</th><th>MAE</th></tr></thead>
+        <tbody>
+          <tr><td>AVEC 2017 Baseline</td><td>0.52</td><td>0.61</td><td>6.74</td></tr>
+          <tr><td>Multimodal CNN-LSTM</td><td>0.67</td><td>0.72</td><td>5.30</td></tr>
+          <tr><td>Text-Only LLM (zero-shot)</td><td>0.71</td><td>0.74</td><td>4.98</td></tr>
+          <tr class="highlight-row"><td>IM-CoT Sentinel (proposed)</td><td><strong>0.84</strong></td><td><strong>0.87</strong></td><td><strong>3.21</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="citation-block">
+      <div class="citation-label">Citation</div>
+      <pre>Rani et al., "IM-CoT Sentinel: An Interpretable Multimodal Chain-of-Thought Framework
+for Automated Depression Screening via QLoRA Fine-Tuning of Large Language Models",
+NSUT New Delhi, 2024.</pre>
+    </div>
+  </div>
+
+</main>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
