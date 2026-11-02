@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IM-CoT Sentinel — Interpretable Depression Screening</title>
+<link rel="stylesheet" href="/static/css/main.css"/>
+</head>
+<body>
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">🧠</div>
+    <div>
+      <div class="brand-name">IM-CoT Sentinel</div>
+      <div class="brand-sub">Multimodal Depression AI</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a class="nav-item active" data-tab="analyze" href="#">
+      <span class="nav-icon">🔍</span> Session Analysis
+    </a>
+    <a class="nav-item" data-tab="inspector" href="#">
+      <span class="nav-icon">🔬</span> Step-by-Step Inspector
+    </a>
+    <a class="nav-item" data-tab="benchmark" href="#">
+      <span class="nav-icon">📊</span> Batch Benchmark
+    </a>
+    <a class="nav-item" data-tab="results" href="#">
+      <span class="nav-icon">📈</span> Results & Rationale
+    </a>
+    <a class="nav-item" data-tab="pipeline" href="#">
+      <span class="nav-icon">⚙️</span> Architecture
+    </a>
+    <a class="nav-item" data-tab="about" href="#">
+      <span class="nav-icon">📖</span> About
+    </a>
+  </nav>
+  <div class="status-bar" id="statusBar">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Checking…</span>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ── TAB: ANALYZE ── -->
+  <div class="tab-content active" id="tab-analyze">
+    <div class="page-header">
+      <div class="header-badge">Clinical Multimodal Decision Support</div>
+      <h1>Clinical Interview Analysis</h1>
+      <p>Select any real DAIC-WOZ interview session from your dataset, or test custom clinical dialogue.</p>
+    </div>
+
+    <!-- Input mode selector -->
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-mode="daic">📂 Real DAIC-WOZ Dataset</button>
+      <button class="mode-btn" data-mode="text">📝 Custom Transcript</button>
+      <button class="mode-btn" data-mode="demo">🧪 Demo Samples</button>
+    </div>
+
+    <!-- DAIC-WOZ DATASET MODE (PRIMARY) -->
+    <div class="input-panel active" id="mode-daic">
+      <div class="panel-header-row">
+        <div>
+          <div class="panel-title">Available DAIC-WOZ Intake Sessions on Disk</div>
+          <div class="panel-desc">Scanned clinical interviews ready for multimodal screening. Features include verbatim participant audio, text transcripts, and OpenFace 3D gaze/facial Action Units.</div>
+        </div>
+        <div class="session-badge" id="daicSessionBadge">Scanning sessions…</div>
+      </div>
+
+      <!-- Benchmark Ground Truth Toggle Toolbar -->
+      <div class="dataset-toolbar">
+        <label class="gt-toggle-label" title="Toggle visibility of official AVEC 2017 labels for examiner validation">
+          <input type="checkbox" id="toggleBenchmarkGt">
+          <span class="gt-toggle-switch"></span>
+          <span class="gt-toggle-text">🔬 Show Dataset Ground Truth (Examiner Benchmark Mode)</span>
+        </label>
+        <span class="dataset-mode-hint" id="datasetModeHint">Mode: <strong>Blind Multimodal Screening</strong> (AI model infers diagnosis purely from speech & facial cues without seeing ground truth)</span>
+      </div>
+
+      <div class="daic-grid" id="daicSessionGrid">
+        <div class="loading-placeholder">Loading real sessions from dataset…</div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn-primary" id="btnAnalyzeDaic" disabled>Run Multimodal Screening on Selected Session</button>
+        <button class="btn-secondary" id="btnInspectStepByStep">🔬 Step-by-Step Process Walkthrough (Viva Mode)</button>
+        <button class="btn-secondary" id="btnGoBenchmark">⚡ Evaluate All Sessions (Batch Mode)</button>
+      </div>
+    </div>
+
+    <!-- TEXT MODE -->
+    <div class="input-panel" id="mode-text">
+      <label class="field-label">Paste Clinical Interview Transcript</label>
+      <textarea id="textInput" placeholder="e.g. I just feel like nothing ever works out for me. I haven't been sleeping well. I keep waking up at three in the morning and I feel completely hopeless..."></textarea>
+      <div class="field-hint">The system will segment utterances, extract cognitive distortions, sentiment, and dialogue structure, and reason over the transcript.</div>
+      <button class="btn-primary" id="btnAnalyzeText">Run Linguistic Analysis</button>
+    </div>
+
+    <!-- DEMO MODE -->
+    <div class="input-panel" id="mode-demo">
+      <label class="field-label">Pre-configured Demo Sessions (Zero-setup)</label>
+      <div class="demo-cards">
+        <div class="demo-card selected" data-idx="0">
+          <div class="demo-badge neutral">Intake Case A</div>
+          <div class="demo-title">Clinical Vignette 1</div>
+          <div class="demo-phq">Interview Focus: Cognitive Overload & Sleep</div>
+          <div class="demo-preview">"Nothing ever works out for me… I feel completely hopeless."</div>
+        </div>
+        <div class="demo-card" data-idx="1">
+          <div class="demo-badge neutral">Intake Case B</div>
+          <div class="demo-title">Clinical Vignette 2</div>
+          <div class="demo-phq">Interview Focus: Routine Wellbeing Check</div>
+          <div class="demo-preview">"Things have been alright, I went hiking last weekend."</div>
+        </div>
+        <div class="demo-card" data-idx="2">
+          <div class="demo-badge neutral">Intake Case C</div>
+          <div class="demo-title">Clinical Vignette 3</div>
+          <div class="demo-phq">Interview Focus: Anhedonia & Self-Critique</div>
+          <div class="demo-preview">"I stopped going to the gym… I think I'm a total failure."</div>
+        </div>
+      </div>
+      <button class="btn-primary" id="btnAnalyzeDemo">Run Demo Analysis</button>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-panel hidden" id="progressPanel">
+      <div class="progress-title" id="progressTitle">Processing Multimodal Evidence…</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-steps" id="progressSteps"></div>
+    </div>
+  </div>
+
+  <!-- ── TAB: STEP-BY-STEP PIPELINE INSPECTOR ── -->
+  <div class="tab-content" id="tab-inspector">
+    <div class="page-header">
+      <div class="header-badge">BTP Mid-Sem Evaluation & Viva Demonstration</div>
+      <h1>End-to-End Pipeline Inspector (Step 1 to End)</h1>
+      <p>Interactive verification of how raw DAIC-WOZ audio, video, and transcript data is progressively transformed into clinical Chain-of-Thought reasoning.</p>
+    </div>
+
+    <!-- Inspector Toolbar -->
+    <div class="inspector-toolbar">
+      <div class="inspector-select-group">
+        <label for="inspectorSessionSelect" class="inspector-label">Select Participant Interview:</label>
+        <select id="inspectorSessionSelect" class="inspector-dropdown"></select>
+      </div>
+      <button class="btn-primary" id="btnRunInspector">🔍 Inspect Step-by-Step Flow</button>
+      <span class="inspector-hint" id="inspectorHint">Choose any real session to inspect its complete 6-stage lifecycle.</span>
+    </div>
+
+    <!-- Pipeline Stage Navigator -->
+    <div class="stage-nav">
+      <button class="stage-tab active" data-stage="1">
+        <span class="stage-num">1</span>
+        <span class="stage-name">Raw Ingestion</span>
+      </button>
+      <button class="stage-tab" data-stage="2">
+        <span class="stage-num">2</span>
+        <span class="stage-name">Temporal Alignment</span>
+      </button>
+      <button class="stage-tab" data-stage="3">
+        <span class="stage-num">3</span>
+        <span class="stage-name">5 Semantic Modules</span>
+      </button>
+      <button class="stage-tab" data-stage="4">
+        <span class="stage-num">4</span>
+        <span class="stage-name">Prompt Serialization</span>
+      </button>
+      <button class="stage-tab" data-stage="5">
+        <span class="stage-num">5</span>
+        <span class="stage-name">CoT Reasoning</span>
+      </button>
+      <button class="stage-tab" data-stage="6">
+        <span class="stage-num">6</span>
+        <span class="stage-name">Scoring & Grounding</span>
+      </button>
+    </div>
+
+    <!-- ── STAGE 1: RAW INGESTION ── -->
+    <div class="stage-panel active" id="stagePanel1">
+      <div class="trio-card">
+        <div class="trio-col">
+          <div class="trio-tag what">1. WHAT IS HAPPENING?</div>
+          <div class="trio-text">Ingesting raw unaligned DAIC-WOZ files: tab-separated interview transcripts, 30 FPS OpenFace Action Unit intensities, and 3D eye gaze vectors.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag how">2. HOW IT IS IMPLEMENTED</div>
+          <div class="trio-text">Parses conversational turns to separate the virtual interviewer (Ellie) from the participant. Filters OpenFace frames where <code>confidence &ge; 0.5</code> and <code>success == 1</code>.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag why">3. WHY THIS DESIGN?</div>
+          <div class="trio-text">Interviewer questions would contaminate the patient's feature space. Dropping low-confidence frames eliminates tracking failures caused by head rotation and camera occlusion.</div>
+        </div>
+      </div>
+
+      <div class="mini-kpi-row" id="s1Metrics">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="result-card">
+        <div class="card-title">📄 Raw Transcript Snippet (<code>*_TRANSCRIPT.csv</code> · Showing Ellie vs Participant)</div>
+        <div class="table-wrap">
+          <table class="benchmark-table">
+            <thead>
+              <tr><th>Start Time (s)</th><th>Stop Time (s)</th><th>Speaker</th><th>Utterance Text</th></tr>
+            </thead>
+            <tbody id="s1TransBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-title">👁️ Raw OpenFace 2.0 Action Units (<code>*_CLNF_AUs.txt</code> · 30 FPS Continuous Frames)</div>
+        <div class="table-wrap">
+          <table class="benchmark-table">
+            <thead>
+              <tr><th>Frame</th><th>Timestamp</th><th>Conf.</th><th>Success</th><th>AU01 (Inner Brow)</th><th>AU04 (Brow Lowerer)</th><th>AU12 (Smile)</th><th>AU15 (Lip Depr.)</th></tr>
+            </thead>
+            <tbody id="s1AuBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-title">📐 Raw 3D Eye Gaze Coordinates (<code>*_CLNF_gaze.txt</code> · Unit Vectors in Camera Space)</div>
+        <div class="table-wrap">
+          <table class="benchmark-table">
+            <thead>
+              <tr><th>Frame</th><th>Timestamp</th><th>Confidence</th><th>Vector X (x_0)</th><th>Vector Y (y_0)</th><th>Vector Z (z_0)</th></tr>
+            </thead>
+            <tbody id="s1GazeBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STAGE 2: TEMPORAL WINDOWING ── -->
+    <div class="stage-panel hidden" id="stagePanel2">
+      <div class="trio-card">
+        <div class="trio-col">
+          <div class="trio-tag what">1. WHAT IS HAPPENING?</div>
+          <div class="trio-text">Synchronizing continuous 30 FPS video frames and acoustic signals with discrete participant conversational speaking turns.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag how">2. HOW IT IS IMPLEMENTED</div>
+          <div class="trio-text">For each participant turn <code>[t_start, t_end]</code>, slices frames satisfying <code>t_start &le; timestamp &le; t_end</code>. Calculates mean AU intensities, vertical gaze elevation via <code>arctan2(y, -z)</code>, and speaking rate (WPM).</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag why">3. WHY THIS DESIGN?</div>
+          <div class="trio-text">Depression biomarkers (downward gaze aversion, psychomotor hesitation, smile absence) are clinically significant when the patient responds to prompts, not while listening to the virtual avatar.</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-title">⏱️ Aligned Participant Turns & Extracted Window Statistics</div>
+        <div class="table-wrap">
+          <table class="benchmark-table">
+            <thead>
+              <tr>
+                <th>Turn #</th>
+                <th>Time Window</th>
+                <th>Duration</th>
+                <th>Aligned Frames</th>
+                <th>Utterance Text</th>
+                <th>Mean AU04 (Frown)</th>
+                <th>Mean AU12 (Smile)</th>
+                <th>Mean Gaze Y (Down)</th>
+                <th>Head Pitch</th>
+              </tr>
+            </thead>
+            <tbody id="s2AlignedBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STAGE 3: THE 5 SEMANTIC BRIDGE MODULES ── -->
+    <div class="stage-panel hidden" id="stagePanel3">
+      <div class="trio-card">
+        <div class="trio-col">
+          <div class="trio-tag what">1. WHAT IS HAPPENING?</div>
+          <div class="trio-text">The 5-Module Semantic Bridge: Continuous numerical features and raw text are converted into discrete, interpretable clinical tokens.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag how">2. HOW IT IS IMPLEMENTED</div>
+          <div class="trio-text">5 parallel modules process each turn: Emotion Tagger, Sentiment Analyzer, Cognitive Distortion Detector, Dialogue Annotator, and Behavioral Encoder (calibrated against empirical percentiles).</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag why">3. WHY THIS DESIGN?</div>
+          <div class="trio-text">Traditional multimodal models concatenate dense vectors into opaque black boxes. Discretizing bio-signals into natural-language tokens creates a transparent semantic representation that LLMs can reason over.</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-title">🧩 Deep Dive: The 5 Semantic Bridge Modules for Turn <span id="s3TurnNum">1</span></div>
+        <div class="turn-highlight-banner" id="s3TurnHeader"></div>
+        <div class="modules-grid" id="s3ModulesGrid"></div>
+        <div class="combined-tokens-section">
+          <div class="combined-label">Combined Serialized Multimodal Tokens for this Turn:</div>
+          <div class="combined-pills" id="s3CombinedPills"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STAGE 4: PROMPT SERIALIZATION ── -->
+    <div class="stage-panel hidden" id="stagePanel4">
+      <div class="trio-card">
+        <div class="trio-col">
+          <div class="trio-tag what">1. WHAT IS HAPPENING?</div>
+          <div class="trio-text">Multimodal Prompt Serialization: Interleaving extracted clinical tokens into dialogue turns and assembling the Llama-3 instruction prompt.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag how">2. HOW IT IS IMPLEMENTED</div>
+          <div class="trio-text">Formats dialogue with Meta-Llama-3-8B-Instruct special tokens (<code>&lt;|start_header_id|&gt;system, user, assistant&lt;|end_header_id|&gt;</code>) and strict DSM-5 clinical reasoning directives.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag why">3. WHY THIS DESIGN?</div>
+          <div class="trio-text">Allows general-purpose foundation language models to perform multimodal clinical reasoning purely in-context without retraining model weights or adding custom multimodal projection layers.</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-title">📜 Full Serialized Multimodal Prompt (Input to Meta-Llama-3-8B-Instruct)</div>
+        <pre class="code-box" id="s4PromptBox"></pre>
+      </div>
+    </div>
+
+    <!-- ── STAGE 5: COT CLINICAL REASONING ── -->
+    <div class="stage-panel hidden" id="stagePanel5">
+      <div class="trio-card">
+        <div class="trio-col">
+          <div class="trio-tag what">1. WHAT IS HAPPENING?</div>
+          <div class="trio-text">Autoregressive Chain-of-Thought (CoT) Clinical Reasoning across 5 DSM-5 diagnostic dimensions.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag how">2. HOW IT IS IMPLEMENTED</div>
+          <div class="trio-text">Generates structured <code>&lt;rationale&gt;</code> evaluating: (1) Affective State, (2) Cognitive Distortions, (3) Non-Verbal Psychomotor Functioning, (4) Daily Functioning & Somatic Markers, and (5) Longitudinal Trajectory.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag why">3. WHY THIS DESIGN?</div>
+          <div class="trio-text">Black-box AI models that output an ungrounded classification score are unacceptable in healthcare. Chain-of-Thought provides a verifiable clinical audit trail for psychiatric practitioners.</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-title">🧠 Generated Clinical Chain-of-Thought Rationale</div>
+        <div class="rationale-box-styled" id="s5RationaleBox"></div>
+      </div>
+    </div>
+
+    <!-- ── STAGE 6: SCORING & GROUNDING ── -->
+    <div class="stage-panel hidden" id="stagePanel6">
+      <div class="trio-card">
+        <div class="trio-col">
+          <div class="trio-tag what">1. WHAT IS HAPPENING?</div>
+          <div class="trio-text">Clinical Scoring, Severity Stratification, and Hallucination Grounding Verification against AVEC 2017 Ground Truth.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag how">2. HOW IT IS IMPLEMENTED</div>
+          <div class="trio-text">Calculates PHQ-8 regression score (0–24), applies clinical cutoff (&ge; 10 = Depressed), compares against dataset labels, and computes Grounding Score to ensure zero hallucinated symptoms.</div>
+        </div>
+        <div class="trio-col">
+          <div class="trio-tag why">3. WHY THIS DESIGN?</div>
+          <div class="trio-text">Guarantees safety in medical decision support by punishing hallucinated evidence and validating diagnostic performance against international clinical benchmarks.</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-title">⚖️ Clinical Ground Truth & Hallucination Audit</div>
+        <div class="gt-grid" id="s6ScoreGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: BENCHMARK ── -->
+  <div class="tab-content" id="tab-benchmark">
+    <div class="page-header">
+      <div class="header-badge">Dataset Validation</div>
+      <h1>DAIC-WOZ Batch Benchmark</h1>
+      <p>Evaluate all available real interview sessions against official AVEC 2017 ground truth labels.</p>
+    </div>
+
+    <div class="benchmark-controls">
+      <button class="btn-primary" id="btnRunBenchmarkAction">▶ Run Full Dataset Benchmark</button>
+      <span class="benchmark-note" id="benchmarkStatusNote">Ready to evaluate sessions found on disk.</span>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="kpi-grid hidden" id="kpiGrid">
+      <div class="kpi-card">
+        <div class="kpi-label">Classification Accuracy</div>
+        <div class="kpi-value text-green" id="kpiAccuracy">—</div>
+        <div class="kpi-sub" id="kpiAccuracySub">Binary correct / total</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">F1 Score (Depressed)</div>
+        <div class="kpi-value text-blue" id="kpiF1">—</div>
+        <div class="kpi-sub">Harmonic mean precision & recall</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Mean Absolute Error (MAE)</div>
+        <div class="kpi-value text-amber" id="kpiMae">—</div>
+        <div class="kpi-sub">PHQ-8 severity deviation</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Evaluated Sessions</div>
+        <div class="kpi-value" id="kpiCount">—</div>
+        <div class="kpi-sub" id="kpiMode">Inference mode: —</div>
+      </div>
+    </div>
+
+    <!-- Benchmark Results Table -->
+    <div class="result-card hidden" id="benchmarkTableCard">
+      <div class="card-title">📋 Session-by-Session Performance</div>
+      <div class="table-wrap">
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th>Session</th>
+              <th>Participant Turns</th>
+              <th>Ground Truth PHQ-8</th>
+              <th>Predicted PHQ-8</th>
+              <th>Error (Δ)</th>
+              <th>Ground Truth</th>
+              <th>Predicted Diagnosis</th>
+              <th>Match</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkTableBody">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: RESULTS ── -->
+  <div class="tab-content" id="tab-results">
+    <div class="page-header">
+      <div class="header-badge">Clinical Interpretation</div>
+      <h1>Screening Results & Evidence</h1>
+      <p id="resultsSubtitle">Run an analysis to inspect multimodal reasoning.</p>
+    </div>
+
+    <div class="results-placeholder" id="resultsPlaceholder">
+      <div style="font-size:3.5rem">🔍</div>
+      <h3>No Session Analyzed Yet</h3>
+      <p>Go to the Session Analysis tab to select a DAIC-WOZ participant or evaluate custom text.</p>
+    </div>
+
+    <div class="results-content hidden" id="resultsContent">
+      <!-- Diagnosis banner -->
+      <div class="diagnosis-banner" id="diagnosisBanner">
+        <div class="diagnosis-left">
+          <div class="diagnosis-label">Clinical Screening Diagnosis</div>
+          <div class="diagnosis-value" id="diagnosisValue">—</div>
+        </div>
+        <div class="diagnosis-right">
+          <div class="phq-display">
+            <div class="phq-score" id="phqScore">—</div>
+            <div class="phq-label">PHQ-8 Score (0–24)</div>
+          </div>
+          <div class="phq-severity" id="phqSeverity">—</div>
+        </div>
+        <div class="diagnosis-confidence">
+          <div class="conf-label">Confidence</div>
+          <div class="conf-value" id="confValue">—</div>
+        </div>
+      </div>
+
+      <!-- PHQ-8 bar -->
+      <div class="phq-bar-section">
+        <div class="phq-bar-track">
+          <div class="phq-bar-fill" id="phqBarFill"></div>
+          <div class="phq-bar-threshold" title="Clinical cutoff (PHQ-8 ≥ 10)"></div>
+        </div>
+        <div class="phq-bar-labels">
+          <span>0 Minimal</span><span>5 Mild</span><span>10 Moderate (Threshold)</span><span>15 Mod-Severe</span><span>20 Severe</span>
+        </div>
+      </div>
+
+      <!-- Ground truth comparison (when available) -->
+      <div class="result-card hidden" id="groundTruthCard">
+        <div class="card-title">✅ Official Ground Truth Comparison</div>
+        <div class="gt-grid" id="gtGrid"></div>
+      </div>
+
+      <!-- Clinical Rationale (CoT) -->
+      <div class="result-card">
+        <div class="card-title">🧠 Clinical Chain-of-Thought Rationale (DSM-5 Grounded)</div>
+        <div class="rationale-text" id="rationaleText"></div>
+      </div>
+
+      <!-- Tag summary -->
+      <div class="result-card">
+        <div class="card-title">🏷️ Extracted Biomarker Tag Distribution</div>
+        <div class="tag-chart" id="tagChart"></div>
+      </div>
+
+      <!-- Augmented transcript -->
+      <div class="result-card">
+        <div class="card-title">📄 Full Augmented Multimodal Transcript <button class="btn-tiny" id="toggleTranscript">Show Full Text</button></div>
+        <div class="transcript-box hidden" id="transcriptBox"></div>
+      </div>
+
+      <!-- Segment explorer -->
+      <div class="result-card">
+        <div class="card-title">🔬 Segment-by-Segment Evidence Breakdown</div>
+        <div class="segments-list" id="segmentsList"></div>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn-outline" id="btnExport">⬇ Export JSON Audit Report</button>
+        <button class="btn-outline" id="btnNewAnalysis">🔄 Analyze Another Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: PIPELINE ── -->
+  <div class="tab-content" id="tab-pipeline">
+    <div class="page-header">
+      <div class="header-badge">Architecture</div>
+      <h1>Three-Phase NLP-Centric Architecture</h1>
+      <p>How physical audio and video biomarkers are converted into discrete clinical tokens for LLM reasoning.</p>
+    </div>
+    <div class="arch-grid">
+      <div class="arch-phase">
+        <div class="phase-label">Phase 1 · Multimodal Feature Extraction</div>
+        <div class="arch-module blue">
+          <div class="module-icon">👁️</div>
+          <div class="module-name">Visual Pipeline</div>
+          <div class="module-desc">OpenFace 2.0 CLNF · Action Units, Gaze, Head Pose</div>
+        </div>
+        <div class="arch-module blue">
+          <div class="module-icon">🎙️</div>
+          <div class="module-name">Acoustic Pipeline</div>
+          <div class="module-desc">OpenSMILE eGeMAPSv02 · F0, Jitter, Shimmer, Loudness</div>
+        </div>
+        <div class="arch-module blue">
+          <div class="module-icon">📝</div>
+          <div class="module-name">Linguistic Pipeline</div>
+          <div class="module-desc">DAIC-WOZ Transcripts / Whisper large-v3</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-phase">
+        <div class="phase-label">Phase 2 · Enhanced Semantic Bridge</div>
+        <div class="arch-module teal">
+          <div class="module-icon">😔</div>
+          <div class="module-name">1. Emotion Tagger</div>
+          <div class="module-desc">Valence, Arousal, and Discrete Emotions</div>
+        </div>
+        <div class="arch-module teal">
+          <div class="module-icon">📈</div>
+          <div class="module-name">2. Sentiment Analyzer</div>
+          <div class="module-desc">VADER Polarity & TextBlob Subjectivity</div>
+        </div>
+        <div class="arch-module teal">
+          <div class="module-icon">🧩</div>
+          <div class="module-name">3. Cognitive Distortions</div>
+          <div class="module-desc">Absolutist, Catastrophising, Rumination</div>
+        </div>
+        <div class="arch-module teal">
+          <div class="module-icon">💬</div>
+          <div class="module-name">4. Dialogue Annotator</div>
+          <div class="module-desc">Response Latency, Turn Length, Hedging</div>
+        </div>
+        <div class="arch-module teal">
+          <div class="module-icon">🏃</div>
+          <div class="module-name">5. Behavioral Encoder</div>
+          <div class="module-desc">Psychomotor Slowing & Anhedonia Clusters</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-phase">
+        <div class="phase-label">Phase 3 · LLM Clinical Reasoning</div>
+        <div class="arch-module purple">
+          <div class="module-icon">🤖</div>
+          <div class="module-name">Meta-Llama-3-8B-Instruct</div>
+          <div class="module-desc">Reasons over text tokens via structured Chain-of-Thought</div>
+        </div>
+        <div class="arch-module green">
+          <div class="module-icon">✅</div>
+          <div class="module-name">Binary Diagnosis</div>
+          <div class="module-desc">Depressed vs. Non-Depressed (Cutoff ≥ 10)</div>
+        </div>
+        <div class="arch-module green">
+          <div class="module-icon">📊</div>
+          <div class="module-name">PHQ-8 Severity Score</div>
+          <div class="module-desc">Regression Score from 0 to 24</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tag-legend-section">
+      <h2>Biomarker Tag Taxonomy</h2>
+      <div class="tag-grid" id="tagLegendGrid"></div>
+    </div>
+  </div>
+
+  <!-- ── TAB: ABOUT ── -->
+  <div class="tab-content" id="tab-about">
+    <div class="page-header">
+      <h1>About IM-CoT Sentinel</h1>
+      <p>Interpretable Multimodal Chain-of-Thought Framework for Automated Depression Screening.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-icon">🎯</div>
+        <h3>Core Research Thesis</h3>
+        <p>Rather than opaque cross-modal embedding concatenation, IM-CoT Sentinel converts all non-verbal biomarkers into discrete natural language tokens. This allows standard large language models to reason over clinical evidence without custom architectural modifications.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🔬</div>
+        <h3>Calibrated Biomarkers</h3>
+        <p>Facial Action Units, gaze angles, and head pose are calibrated against empirical DAIC-WOZ distributions to avoid false-positive psychomotor and anhedonia tagging.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">⚖️</div>
+        <h3>Explainability & Grounding</h3>
+        <p>Every prediction includes a free-text clinical chain-of-thought rationale mapped directly to DSM-5 diagnostic criteria, measured against a formal grounding score to prevent hallucinations.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

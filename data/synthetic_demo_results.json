@@ -1,0 +1,99 @@
+{
+  "metrics": {
+    "classification": {
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 3,
+      "tn": 3,
+      "fp": 0,
+      "fn": 0,
+      "confusion_matrix": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    "regression": {
+      "mae": 2.0,
+      "rmse": 3.2146,
+      "r2": 0.8205
+    },
+    "n_samples": 6,
+    "mean_grounding_score": 0.0
+  },
+  "sessions": [
+    {
+      "session_id": "SYN_D01",
+      "true_phq8": 17,
+      "true_binary": 1,
+      "pred_phq8": 17,
+      "pred_diagnosis": "Depressed",
+      "severity": "moderately_severe",
+      "confidence": 0.95,
+      "grounding_score": 0.0,
+      "rationale": "The patient demonstrates a convergent cluster of depression-related behavioral markers across multiple channels: absolutist cognitive distortions; long response latency; anhedonia; ruminative thinking; overgeneralisation; minimal verbal responses. These observations map to DSM-5 criteria including psychomotor retardation, anhedonia, and dysphoric affect. The sustained co-occurrence of cognitive distortions alongside vocal and facial behavioral changes is consistent with a moderately_severe presentation. PHQ-8 severity estimate: 17."
+    },
+    {
+      "session_id": "SYN_D02",
+      "true_phq8": 14,
+      "true_binary": 1,
+      "pred_phq8": 14,
+      "pred_diagnosis": "Depressed",
+      "severity": "moderate",
+      "confidence": 0.83,
+      "grounding_score": 0.0,
+      "rationale": "The patient demonstrates a convergent cluster of depression-related behavioral markers across multiple channels: absolutist cognitive distortions; long response latency; anhedonia; negative sentiment; minimal verbal responses; emotional numbness. These observations map to DSM-5 criteria including psychomotor retardation, anhedonia, and dysphoric affect. The sustained co-occurrence of cognitive distortions alongside vocal and facial behavioral changes is consistent with a moderate presentation. PHQ-8 severity estimate: 14."
+    },
+    {
+      "session_id": "SYN_D03",
+      "true_phq8": 20,
+      "true_binary": 1,
+      "pred_phq8": 13,
+      "pred_diagnosis": "Depressed",
+      "severity": "moderate",
+      "confidence": 0.87,
+      "grounding_score": 0.0,
+      "rationale": "The patient demonstrates a convergent cluster of depression-related behavioral markers across multiple channels: minimal verbal responses; long response latency; anhedonia; negative sentiment; absolutist cognitive distortions; reduced smiling. These observations map to DSM-5 criteria including psychomotor retardation, anhedonia, and dysphoric affect. The sustained co-occurrence of cognitive distortions alongside vocal and facial behavioral changes is consistent with a moderate presentation. PHQ-8 severity estimate: 13."
+    },
+    {
+      "session_id": "SYN_N01",
+      "true_phq8": 2,
+      "true_binary": 0,
+      "pred_phq8": 0,
+      "pred_diagnosis": "Non-Depressed",
+      "severity": "minimal",
+      "confidence": 0.55,
+      "grounding_score": 0.0,
+      "rationale": "No significant depression markers were detected across verbal, acoustic, or facial behavioral channels. Presentation is consistent with a minimal depression level (PHQ-8 estimate: 0)."
+    },
+    {
+      "session_id": "SYN_N02",
+      "true_phq8": 4,
+      "true_binary": 0,
+      "pred_phq8": 7,
+      "pred_diagnosis": "Non-Depressed",
+      "severity": "mild",
+      "confidence": 0.67,
+      "grounding_score": 0.0,
+      "rationale": "Some stress-related markers are present (emotional numbness; absolutist cognitive distortions; negative sentiment), but they do not meet the threshold or pattern consistent with clinical MDD. The behavioral presentation is more indicative of subclinical distress. PHQ-8 estimate: 7 (mild range)."
+    },
+    {
+      "session_id": "SYN_N03",
+      "true_phq8": 1,
+      "true_binary": 0,
+      "pred_phq8": 1,
+      "pred_diagnosis": "Non-Depressed",
+      "severity": "minimal",
+      "confidence": 0.59,
+      "grounding_score": 0.0,
+      "rationale": "Some stress-related markers are present (negative sentiment), but they do not meet the threshold or pattern consistent with clinical MDD. The behavioral presentation is more indicative of subclinical distress. PHQ-8 estimate: 1 (minimal range)."
+    }
+  ]
+}
