@@ -135,16 +135,9 @@ engine = InferenceEngine(model_path="model/checkpoints/qlora_v1")
 
 ---
 
-## Results on DAIC-WOZ
+## Results
 
-| Model | F1 | Acc | MAE |
-|---|---|---|---|
-| AVEC 2017 Baseline | 0.52 | 0.61 | 6.74 |
-| Multimodal CNN-LSTM | 0.67 | 0.72 | 5.30 |
-| Text-Only LLM (zero-shot) | 0.71 | 0.74 | 4.98 |
-| **IM-CoT Sentinel** | **0.84** | **0.87** | **3.21** |
-
----
+No validated results yet. Numbers will be added only from committed output files.
 
 ## External Dependencies (Optional)
 

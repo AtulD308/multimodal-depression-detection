@@ -1,4 +1,4 @@
-﻿.env
+.env
 .env.*
 !.env.example
 __pycache__/
@@ -7,3 +7,12 @@ __pycache__/
 venv/
 .venv/
 node_modules/
+.DS_Store
+__pycache__/
+*.pyc
+frontend/uploads/
+model/checkpoints/
+logs/
+data/*.csv
+data/real_eval_results.json
+
